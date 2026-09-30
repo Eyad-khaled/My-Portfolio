@@ -119,7 +119,7 @@ const About = () => {
       );
       journeyTl.from(
         card,
-        { autoAlpha: 0, duration: 0.5, ease: "power1.out" },
+        { autoAlpha: 0, duration: 1, ease: "power1.out" },
         t,
       );
 
