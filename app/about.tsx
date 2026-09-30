@@ -58,89 +58,73 @@ const About = () => {
   gsap.registerPlugin(SplitText, ScrollTrigger, DrawSVGPlugin);
 
   useGSAP(() => {
-    const header = document.getElementById("aboutText");
-    const desc = document.getElementById("para");
-    const headerSplit = SplitText.create(header, {
-      type: "lines",
-      mask: "lines",
+  const header = document.getElementById("aboutText");
+  const desc = document.getElementById("para");
+  const headerSplit = SplitText.create(header, {
+    type: "lines",
+    mask: "lines",
+  });
+  const descSplit = SplitText.create(desc, { type: "lines", mask: "lines" });
+
+  // Header/paragraph reveal - runs on all screen sizes
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: "#about",
+        start: "top bottom",
+        end: "top center",
+        scrub: 1,
+      },
+    })
+    .from([headerSplit.lines, descSplit.lines], {
+      yPercent: 100,
+      duration: 0.6,
+      stagger: 0.05,
     });
-    const descSplit = SplitText.create(desc, { type: "lines", mask: "lines" });
 
-    // Header/paragraph reveal - runs on all screen sizes
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: "#about",
-          start: "top bottom",
-          end: "top center",
-          scrub: 1,
-        },
-      })
-      .from([headerSplit.lines, descSplit.lines], {
-        yPercent: 100,
-        duration: 0.6,
-        stagger: 0.05,
-      });
+  const mm = gsap.matchMedia();
 
-    const mm = gsap.matchMedia();
+  // Desktop: animated wavy path with cards positioned along it
+  mm.add("(min-width: 768px)", () => {
+    const dots = gsap.utils.toArray<SVGCircleElement>(".journey-dot-desktop");
+    const yearCards = gsap.utils.toArray<HTMLDivElement>(".year-card-desktop");
 
-    // Desktop: animated wavy path with cards positioned along it
-    mm.add("(min-width: 768px)", () => {
-      const dots = gsap.utils.toArray<SVGCircleElement>(".journey-dot-desktop");
-      const yearCards =
-        gsap.utils.toArray<HTMLDivElement>(".year-card-desktop");
-      const cardsTitles = gsap.utils.toArray<HTMLDivElement>(".card-title");
-      const cardsDescriptions =
-        gsap.utils.toArray<HTMLDivElement>(".card-description");
-      const cardsYears = gsap.utils.toArray<HTMLDivElement>(".card-year");
+    const PATH_DURATION = 10;
 
-      const journeyTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#journey-desktop",
-          start: "top center",
-          end: "bottom bottom",
-          scrub: 1,
-        },
-      });
+    const journeyTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#journey-desktop",
+        start: "top center",
+        end: "bottom bottom",
+        scrub: 1,
+      },
+    });
 
-      journeyTl.from("#linePath", {
-        drawSVG: 0,
-        duration: 10,
-        ease: "power1.inOut",
-      });
+    // linear, so timeline time = progress * PATH_DURATION
+    journeyTl.from("#linePath", {
+      drawSVG: 0,
+      duration: PATH_DURATION,
+      ease: "none",
+    });
+
+    journey.forEach((item, i) => {
+      const card = yearCards[i];
+      const t = item.progress * PATH_DURATION; // moment the line reaches this card
+
+      // dot + card appear together
       journeyTl.from(
-        dots,
-        { autoAlpha: 0, stagger: { amount: 7 }, duration: 0.5, ease: "power1.inOut" , delay:1},
-        "<",
+        dots[i],
+        { autoAlpha: 0, duration: 0.3, ease: "power1.out" },
+        t,
       );
       journeyTl.from(
-        yearCards,
-        {
-          delay: 0.5,
-          autoAlpha: 0,
-          stagger: { amount: 7 },
-          duration: 1,
-          ease: "power1.inOut",
-        },
-        "<",
+        card,
+        { autoAlpha: 0, duration: 0.5, ease: "power1.out" },
+        t,
       );
 
-      // journeyTl.from(cardsDescriptionsSplit.lines, {
-      //   yPercent: 100,
-      //   duration: 1,
-      //   stagger: 0.05,
-      //   delay: 1,
-      // }, "<");
-      // journeyTl.from(cardsTitlesSplit.lines, {
-      //   yPercent: 100,
-      //   duration: 0.6,
-      //   stagger: 0.05,
-      //   delay: 0.5,
-      // }, "<");
-      const cardYearReels = gsap.utils.toArray<HTMLElement>(".card-year-reel");
-
-      cardYearReels.forEach((reel, index) => {
-        const cardIndex = Math.floor(index / 2); // 2 reels per card (tens, units)
+      // year reels (tens + units), start once the card is visible
+      card.querySelectorAll<HTMLElement>(".card-year-reel").forEach((reel) => {
         const startDigit = Number(reel.dataset.startDigit);
         const targetDigit = Number(reel.dataset.targetDigit);
         const targetIndex =
@@ -148,89 +132,76 @@ const About = () => {
 
         journeyTl.to(
           reel,
-          {
-            y: -(targetIndex * 48),
-            duration: 1.5,
-            ease: "power3.inOut",
-            delay: 1,
-          },
-          0 + cardIndex - 0.5, // Stagger the start time for each card
+          { y: -(targetIndex * 48), duration: 2, ease: "power3.inOut" },
+          t -0.5,
         );
       });
-      cardsTitles.forEach((title, index) => {
-        const cardsTitlesSplit = SplitText.create(title, {
+
+      // title
+      const title = card.querySelector<HTMLElement>(".card-title");
+      if (title) {
+        const split = SplitText.create(title, { type: "lines", mask: "lines" });
+        journeyTl.from(
+          split.lines,
+          { yPercent: 100, autoAlpha: 0, duration: 0.5, ease: "power3.out" },
+          t + 0.5,
+        );
+      }
+
+      // description
+      const cardDesc = card.querySelector<HTMLElement>(".card-description");
+      if (cardDesc) {
+        const split = SplitText.create(cardDesc, {
           type: "lines",
           mask: "lines",
         });
         journeyTl.from(
-          cardsTitlesSplit.lines,
+          split.lines,
           {
             yPercent: 100,
-            duration: 0.4,
-            ease: "power3.out",
             autoAlpha: 0,
-            delay: 1,
-          },
-          0.3 + index,
-        ); // Stagger the start time for each title
-      });
-      cardsDescriptions.forEach((description, index) => {
-        const cardsDescriptionsSplit = SplitText.create(description, {
-          type: "lines",
-          mask: "lines",
-        });
-        journeyTl.from(
-          cardsDescriptionsSplit.lines,
-          {
-            yPercent: 100,
-            duration: 0.4,
+            duration: 0.5,
             ease: "power3.out",
-            autoAlpha: 0,
-            delay: 1,
             stagger: 0.05,
           },
-          0.5 + index,
-        ); // Stagger the start time for each title
-      });
-
-      const path = document.querySelector("#linePath") as SVGPathElement;
-      const pathLength = path.getTotalLength();
-
-      dots.forEach((dot) => {
-        const progress = Number(dot.dataset.progress);
-        const point = path.getPointAtLength(pathLength * progress);
-        gsap.set(dot, { attr: { cx: point.x, cy: point.y } });
-      });
-
-      const svg = path.closest("svg") as SVGSVGElement;
-      const journeyEl = document.querySelector(
-        "#journey-desktop",
-      ) as HTMLElement;
-      const journeyRect = journeyEl.getBoundingClientRect();
-
-      yearCards.forEach((yearCard) => {
-        const progress = Number(yearCard.dataset.progress);
-        const point = path.getPointAtLength(pathLength * progress);
-        const svgPoint = svg.createSVGPoint();
-        svgPoint.x = point.x;
-        svgPoint.y = point.y;
-        const screenPoint = svgPoint.matrixTransform(svg.getScreenCTM()!);
-        const x = screenPoint.x - journeyRect.left;
-        const y = screenPoint.y - journeyRect.top;
-
-        // ✅ read the direction data attributes and translate them into xPercent/yPercent
-        const xDirection = yearCard.dataset.xDirection;
-        const yDirection = yearCard.dataset.yDirection;
-
-        const xPercent = xDirection === "left" ? -100 : 0;
-        const yPercent = yDirection === "top" ? -100 : 0;
-
-        gsap.set(yearCard, { left: x, top: y, xPercent, yPercent });
-      });
+          t + 0.7,
+        );
+      }
     });
 
-    return () => mm.revert();
+    // ---- positioning (unchanged) ----
+    const path = document.querySelector("#linePath") as SVGPathElement;
+    const pathLength = path.getTotalLength();
+
+    dots.forEach((dot) => {
+      const progress = Number(dot.dataset.progress);
+      const point = path.getPointAtLength(pathLength * progress);
+      gsap.set(dot, { attr: { cx: point.x, cy: point.y } });
+    });
+
+    const svg = path.closest("svg") as SVGSVGElement;
+    const journeyEl = document.querySelector("#journey-desktop") as HTMLElement;
+    const journeyRect = journeyEl.getBoundingClientRect();
+
+    yearCards.forEach((yearCard) => {
+      const progress = Number(yearCard.dataset.progress);
+      const point = path.getPointAtLength(pathLength * progress);
+      const svgPoint = svg.createSVGPoint();
+      svgPoint.x = point.x;
+      svgPoint.y = point.y;
+      const screenPoint = svgPoint.matrixTransform(svg.getScreenCTM()!);
+      const x = screenPoint.x - journeyRect.left;
+      const y = screenPoint.y - journeyRect.top;
+
+      const xPercent = yearCard.dataset.xDirection === "left" ? -100 : 0;
+      const yPercent = yearCard.dataset.yDirection === "top" ? -100 : 0;
+
+      gsap.set(yearCard, { left: x, top: y, xPercent, yPercent });
+    });
   });
+
+  return () => mm.revert();
+});
 
   return (
     <div
