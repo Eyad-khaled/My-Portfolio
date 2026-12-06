@@ -18,11 +18,10 @@ const projects = [
     year: "2026",
     description:
       "A full-featured modern e-commerce experience built around smooth interactions, powerful filtering, authentication, and a polished shopping flow.",
-    stack: ["Next.js", "TypeScript", "Tailwind", "Redux", "Supabase" , "Gsap"],
-    image:
-      "/ShopCo.png",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Redux", "Supabase", "Gsap"],
+    image: "/ShopCo.png",
     direction: "left",
-    link: "https://shop-co-ten-sigma.vercel.app/"
+    link: "https://shop-co-ten-sigma.vercel.app/",
   },
   {
     number: "02",
@@ -32,13 +31,35 @@ const projects = [
     description:
       "A travel platform designed to turn exploration into an experience, combining intelligent recommendations with an immersive and visually-driven interface.",
     stack: ["React", "TypeScript", "Appwrite", "Gemini"],
-    image:
-      "/tourvisto.png",
+    image: "/tourvisto.png",
     direction: "right",
-    link: "https://tourvisto-two.vercel.app"
+    link: "https://tourvisto-two.vercel.app",
+  },
+  {
+    number: "03",
+    name: "Forge Gym",
+    type: "Gym Landing Page",
+    year: "2026",
+    description:
+      "A landing page for a local gym that gives visitors the gym's plans, classes, and contact details on one page and makes it easy to sign up.",
+    stack: ["HTML", "CSS", "JavaScript", "Gsap"],
+    image: "/forge.png",
+    direction: "left",
+    link: "https://forgegym-ten.vercel.app/",
+  },
+  {
+    number: "04",
+    name: "Flowers",
+    type: "Online Flower Shop",
+    year: "2026",
+    description:
+      "An ordering site for a neighborhood flower shop. Customers browse bouquets, place an order online, and pay cash when it arrives.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Gsap", "Zod"],
+    image: "/zahra.png",
+    direction: "right",
+    link: "https://flower-shop-eight-theta.vercel.app/en",
   },
 ];
-
 const Products = () => {
   const container = useRef<HTMLElement | null>(null);
 
