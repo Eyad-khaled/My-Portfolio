@@ -59,6 +59,18 @@ const projects = [
     direction: "right",
     link: "https://flower-shop-eight-theta.vercel.app/en",
   },
+  {
+    number: "05",
+    name: "Ooze",
+    type: "Restaurant Landing Page",
+    year: "2026",
+    description:
+      "A scroll-driven landing page for a smash-burger spot, where the burger comes apart layer by layer as you scroll, followed by a sideways-scrolling menu.",
+    stack: ["HTML", "CSS", "JavaScript", "Gsap", "Lenis"],
+    image: "/ooze.png",
+    direction: "left",
+    link: "https://ooze-burgers.vercel.app/",
+  },
 ];
 const Products = () => {
   const container = useRef<HTMLElement | null>(null);
