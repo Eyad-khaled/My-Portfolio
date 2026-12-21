@@ -11,7 +11,7 @@ import Contact from "./contact";
 export default function Home() {
   const [isDone, setIsDone] = useState(false)
   return (
-   <div id="page" className="bg-[#d5cfbe] overflow-x-hidden">
+   <div id="page" className="bg-black overflow-x-hidden">
      <Landing setIsDone = {setIsDone}/>
        
     {isDone &&

@@ -1,335 +1,303 @@
 "use client";
 
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import DrawSVGPlugin from "gsap/DrawSVGPlugin";
 import { SplitText } from "gsap/SplitText";
-import LinkButton from "./components/LinkButtonLanding";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect } from "react";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import RollLink from "./components/RollLink";
+import { MOTION, prefersReducedMotion } from "./lib/motion";
 
-const Landing = ({ setIsDone }: { setIsDone: (value: boolean) => void }) => {
-  const linkItems = [
-    { name: "About", href: "#about" },
-    { name: "Work", href: "#work" },
-    { name: "Contact", href: "#contact" },
-  ];
-  useEffect(() => {
-  const handleResize = () => {
-    window.location.reload();
-  };
+gsap.registerPlugin(SplitText, DrawSVGPlugin, ScrollTrigger, ScrollToPlugin);
 
-  window.addEventListener("resize", handleResize);
+const navItems = [
+  { name: "About", href: "#about" },
+  { name: "Work", href: "#work" },
+  { name: "Skills", href: "#skills" },
+  { name: "Contact", href: "#contact" },
+];
 
-  return () => {
-    window.removeEventListener("resize", handleResize);
-  };
-}, []);
-  gsap.registerPlugin(SplitText, DrawSVGPlugin, ScrollTrigger);
-  //gsap animtaions
-  
-  useGSAP(() => {
+/** A word inside a clipping mask, so it can rise into view. */
+const Word = ({ children }: { children: React.ReactNode }) => (
+  <span className="-mb-[0.15em] inline-block overflow-hidden pb-[0.15em] align-bottom">
+    <span className="hero-word inline-block">{children}</span>
+  </span>
+);
 
-    const desc = document.querySelector("#desc");
-    const split = new SplitText(desc, {
-      type: "words, chars",
-      mask: "chars",
-      smartWrap: true,
-    });
-    const correction = new SplitText("#correction", {
-      type: "words, chars",
-      mask: "chars",
-    });
-    
-    gsap.set(".hover-text", { opacity: 1 });
-    gsap.set([desc, "#correction", "#over"], { opacity: 1 });
-    
-    // lock scroll during intro
-    // document.body.style.overflow = "hidden";
-    
-    const tl = gsap.timeline();
-    const letters = document.querySelectorAll<SVGPathElement>("#eyad path");
+const Landing = ({ setIsDone }: { setIsDone: (done: boolean) => void }) => {
+  const root = useRef<HTMLElement>(null);
 
-    letters.forEach((path) => {
-      const length = path.getTotalLength();
-      gsap.set(path, {
-        strokeDasharray: length,
-        strokeDashoffset: length,
-      });
-    });
-     letters.forEach((path, i) => {
-      tl.to(
-        path,
-        { strokeDashoffset: 0, duration: 1.5, ease: "back.out" },
-        i * 0.2,
-      );
-    })
-    tl.from(split.chars, {
-      duration: 0.5,
-      opacity: 0,
-      x: -20,
-      stagger: 0.03,
-      ease: "power2.out",
-    })
-    .from("#over", {
-      delay: 0.5,
-      drawSVG: 0,
-      duration: 0.6,
-      ease: "power2.out",
-    }).from(correction.chars, {
-      opacity: 0,
-      stagger: 0.05,
-      ease: "power2.out",
-      duration: 0.5,
-    })
-    .to("#line", { scaleX: "100%", duration: 1, ease: "power2.out" }, 2).from(
-      ".hover-text",
-      { opacity: 0, y: 30, stagger: 0.05, duration: 0.3, ease: "power2.out" },
-    4);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
 
-    
-   
+      mm.add(MOTION.ok, () => {
+        const letters = gsap.utils.toArray<SVGPathElement>(".sig-path");
+        const tagline = { words: gsap.utils.toArray<HTMLElement>(".hero-word") };
+        const correction = SplitText.create(".hero-correction", {
+          type: "chars",
+          mask: "chars",
+        });
 
-    // ---- only build the scroll-driven timeline once the intro is fully done ----
-    tl.eventCallback("onComplete", () => {
-      // document.body.style.overflow = ""; // unlock scroll
-     setIsDone(true)
-      const container = document.querySelector("#landing");
-      const fadeOutTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#landing",
-          start: "top top",
-          end: "+=1000px",
-          scrub: 1,
-          pin: true,
-        },
-      });
+        // ---- lock scrolling for the (short) intro ----
+        const smoother = ScrollSmoother.get();
+        const lock = (on: boolean) => {
+          if (smoother) smoother.paused(on);
+          else document.documentElement.style.overflow = on ? "hidden" : "";
+        };
+        lock(true);
 
-      fadeOutTl
-        .fromTo(
-          ".hover-text",
-          { opacity: 1, y: 0, autoAlpha: 1 },
-          {
-            opacity: 0,
+        letters.forEach((path) => {
+          const length = path.getTotalLength();
+          // offset past the end so no sliver of stroke shows before drawing
+          gsap.set(path, {
+            strokeDasharray: `${length} ${length + 20}`,
+            strokeDashoffset: length + 10,
             autoAlpha: 0,
-            y: 30,
-            duration: 0.5,
-            stagger: 0.05,
-            ease: "power2.out",
-            // onComplete:()=>{gsap.set('.hover-text',{pointerEvents:'none'})},
-          },
-        )
-        .fromTo(
-          "#line",
-          { scaleX: "100%" },
-          { scaleX: 0, duration: 0.5, ease: "power2.out" },
-          "<",
-        )
-        .fromTo(
-          correction.chars,
-          { opacity: 1 },
-          { opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" },
-        )
-        .fromTo(
-          split.chars,
-          { opacity: 1, x: 0 },
-          {
-            opacity: 0,
-            x: -20,
-            duration: 0.5,
-            stagger: { each: 0.01, from: "end" },
-            ease: "power2.out",
-          },
-          "<",
-        )
-        .fromTo(
-          "#over",
-          { drawSVG: "100%" },
-          { drawSVG: "0%", duration: 0.6, ease: "power2.out" },
-          "<",
-        )
-        .fromTo(
-          letters,
-          { strokeDashoffset: 0 },
-          {
-            strokeDashoffset: (i, target) => target.getTotalLength(),
+          });
+        });
+        gsap.set(".hero-reveal", { autoAlpha: 1 });
 
-            duration: 1.5,
-            ease: "power1.out",
-            stagger: {
-              each: 0.5,
-              from: "end",
+        const intro = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          onComplete: () => {
+            removeSkip();
+            lock(false);
+            setIsDone(true);
+            buildScrollOut();
+          },
+        });
+
+        intro
+          .set(letters, { autoAlpha: 1, stagger: 0.18 }, 0)
+          .to(
+            letters,
+            {
+              strokeDashoffset: 0,
+              duration: 1.1,
+              ease: "power2.inOut",
+              stagger: 0.18,
             },
-          },
-        )
-        .to(
-          letters,
-          {
-            autoAlpha: 0,
-          },
-          "-=0.4",
-        )
-        .fromTo(
-          container,
-          { backgroundColor: "#000000" },
-          { backgroundColor: "#d5cfbe", duration: 1.5, ease: "power2.out" },
+            0,
+          )
+          .from(
+            tagline.words,
+            { yPercent: 110, duration: 0.7, stagger: 0.04 },
+            0.5,
+          )
+          .from("#hero-scribble", { drawSVG: 0, duration: 0.45 }, 1.35)
+          .from(
+            correction.chars,
+            { yPercent: 110, duration: 0.5, stagger: 0.03 },
+            1.6,
+          )
+          .from(
+            "#hero-line",
+            { scaleX: 0, duration: 1.2, ease: "power3.inOut" },
+            0.6,
+          )
+          .from(
+            ".hero-fade",
+            { autoAlpha: 0, y: 14, duration: 0.7, stagger: 0.06 },
+            1.3,
+          );
+
+        // Returning visitors shouldn't be held hostage by an intro:
+        // any input fast-forwards it.
+        const skip = () => intro.timeScale(5);
+        const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+        events.forEach((e) =>
+          window.addEventListener(e, skip, { passive: true, once: true }),
         );
+        const removeSkip = () =>
+          events.forEach((e) => window.removeEventListener(e, skip));
 
-      ScrollTrigger.refresh();
-    });
-  });
+        const buildScrollOut = () => {
+          gsap
+            .timeline({
+              defaults: { ease: "power2.out" },
+              scrollTrigger: {
+                trigger: root.current,
+                start: "top top",
+                end: "+=900",
+                scrub: 1,
+                pin: true,
+              },
+            })
+            .to(".hero-fade", { autoAlpha: 0, y: 20, stagger: 0.04 })
+            .to("#hero-line", { scaleX: 0 }, "<")
+            .to(correction.chars, { yPercent: 110, stagger: 0.02 }, "<0.1")
+            .to("#hero-scribble", { drawSVG: "0%" }, "<")
+            .to(tagline.words, { yPercent: 110, stagger: 0.02 }, "<")
+            .to(letters, {
+              strokeDashoffset: (_i, target: SVGPathElement) =>
+                target.getTotalLength() + 10,
+              duration: 1.4,
+              ease: "power1.in",
+              stagger: { each: 0.25, from: "end" },
+            })
+            .to(root.current, {
+              backgroundColor: "#d5cfbe",
+              duration: 1.2,
+            })
+            .to("#page", {
+              backgroundColor: "#d5cfbe",
+              duration: 1.2,
+            }, "<");
 
+          ScrollTrigger.refresh();
+        };
 
-  //   const letters = document.querySelectorAll("#eyad path");
+        return () => {
+          removeSkip();
+          lock(false);
+        };
+      });
 
-  //   letters.forEach((path) => {
-  //     const length = path.getTotalLength();
+      // Reduced motion: everything is simply there.
+      mm.add(MOTION.reduce, () => {
+        gsap.set(".hero-reveal, .hero-fade", { autoAlpha: 1 });
+        setIsDone(true);
+      });
 
-  //     gsap.set(path, {
-  //       strokeDasharray: length,
-  //       strokeDashoffset: length,
-  //     });
-  //   });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
-  //   const tl = gsap.timeline();
-
-  //   letters.forEach((path, i) => {
-  //     tl.to(
-  //       path,
-  //       {
-  //         strokeDashoffset: 0,
-  //         duration: 1.5,
-  //         ease: "back.out",
-  //       },
-  //       i * 0.2,
-  //     );
-  //   });
-  // });
   return (
-    <div
+    <header
+      ref={root}
       id="landing"
-      className="h-screen w-screen flex justify-center items-center relative overflow-hidden bg-black"
+      className="relative flex h-svh min-h-[560px] w-screen flex-col overflow-hidden bg-black px-5 text-white md:px-10"
     >
-      <h1
-        id="desc"
-        className="capitalize opacity-0 absolute top-15 left-0 lg:left-15 font-cursive text-[10px] md:text-[15px] flex justify-center overflow-hidden gap-2 items-center"
-      >
-        a quite developer bringing ideas to life
-      </h1>
-      <h1
-        id="correction"
-        className="capitalize opacity-0 absolute top-6 left-5 lg:left-20 font-cursive text-[15px] flex justify-center overflow-hidden gap-2 items-center"
-      >
-        not-so quite
-      </h1>
-      <svg
-        className="absolute top-5 left-17 md:left-20 "
-        width="50"
-        height="100"
-        viewBox="0 0 574 302"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          id="over"
-          className="opacity-0"
-          d="M434.57 0.491211L37.5703 75.4912H472.07L37.5703 165.491H472.07L0.0703125 232.491L472.07 262.491L0.0703125 318.991"
-          stroke="white"
-          strokeWidth="40"
-        />
-      </svg>
-      <svg
-        width="80%"
-        height="200"
-        viewBox="0 0 1000 300"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <g
-          id="eyad"
-          fill="none"
-          stroke="white"
-          strokeWidth="8"
-          // strokeLinecap="round"
-          // strokeLinejoin="round"
+      <h1 className="sr-only">Eyad Elgendy, creative front-end developer</h1>
+
+      {/* Top bar */}
+      <div className="flex items-start justify-between gap-6 pt-12 md:pt-14">
+        <p className="hero-reveal invisible font-cursive text-[15px] leading-snug md:text-lg">
+          <span className="sr-only">
+            A not-so-quiet developer bringing ideas to life
+          </span>
+          <span aria-hidden="true">
+            <Word>A</Word>{" "}
+            <span className="relative inline-block">
+              <Word>quiet</Word>
+              <svg
+                className="pointer-events-none absolute -inset-x-1 top-1/2 h-[1.1em] w-[calc(100%+0.5rem)] -translate-y-1/2"
+                viewBox="0 0 574 302"
+                preserveAspectRatio="none"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  id="hero-scribble"
+                  d="M434.57 0.491211L37.5703 75.4912H472.07L37.5703 165.491H472.07L0.0703125 232.491L472.07 262.491L0.0703125 318.991"
+                  stroke="#2e78ff"
+                  strokeWidth="34"
+                />
+              </svg>
+              <span className="hero-correction absolute -top-[1.35em] left-0 whitespace-nowrap text-[#2e78ff]">
+                not-so quiet
+              </span>
+            </span>{" "}
+            {"developer bringing ideas to life".split(" ").map((word) => (
+              <span key={word}>
+                <Word>{word}</Word>{" "}
+              </span>
+            ))}
+          </span>
+        </p>
+
+        <div className="hero-fade invisible hidden text-right font-mono text-[11px] uppercase tracking-[0.18em] text-white/70 sm:block">
+          <p className="flex items-center justify-end gap-2 text-white">
+            <span className="pulse-dot relative inline-block h-1.5 w-1.5 rounded-full bg-[#4ade80] text-[#4ade80]" />
+            Available for work
+          </p>
+          <p className="mt-1">Based in Egypt</p>
+        </div>
+      </div>
+
+      {/* Signature */}
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <svg
+          className="w-[min(88vw,1000px)]"
+          viewBox="0 0 1000 300"
+          aria-hidden="true"
+          focusable="false"
         >
-          <path
-            id="letter-e"
-            d="
-        M 55 72
-        C 145 42, 205 28, 285 18
+          <g
+            fill="none"
+            stroke="white"
+            strokeWidth="8"
+          >
+            <path
+              className="sig-path"
+              d="M 55 72 C 145 42, 205 28, 285 18 M 120 55 C 108 82, 94 119, 88 151 C 82 184, 91 210, 120 218 C 155 228, 202 211, 270 194 M 82 142 C 135 127, 184 115, 231 105"
+            />
+            <path
+              className="sig-path"
+              d="M 330 55 C 319 82, 321 111, 338 126 C 355 141, 379 138, 401 119 C 425 98, 445 68, 461 39 C 469 25, 476 20, 480 26 C 485 35, 474 62, 461 86 C 444 119, 425 153, 405 184 C 388 210, 372 235, 358 264"
+            />
+            <path
+              className="sig-path"
+              d="M 475 196 C 493 163, 517 125, 542 91 C 563 62, 583 37, 597 25 C 606 17, 611 22, 609 36 C 604 69, 593 111, 583 151 C 575 182, 570 211, 565 236 M 508 143 C 548 137, 590 131, 639 132"
+            />
+            <path
+              className="sig-path"
+              d="M 665 42 C 710 31, 763 29, 810 32 C 850 35, 883 46, 900 65 C 919 87, 912 113, 888 132 C 862 153, 827 166, 786 175 C 746 184, 706 189, 672 188 C 651 187, 642 180, 646 172 C 651 162, 669 156, 694 151 C 731 143, 776 137, 824 136 C 867 135, 909 139, 956 143"
+            />
+          </g>
+        </svg>
+        <p className="hero-fade invisible mt-4 flex flex-wrap justify-center gap-x-2 gap-y-1 px-4 text-center font-mono text-[11px] uppercase tracking-[0.25em] text-white/70 md:text-xs">
+          <span className="whitespace-nowrap">Creative front-end developer</span>
+          <span aria-hidden="true" className="hidden text-[#2e78ff] sm:inline">/</span>
+          <span className="whitespace-nowrap">Motion-led websites</span>
+        </p>
+      </div>
 
-        M 120 55
-        C 108 82, 94 119, 88 151
-        C 82 184, 91 210, 120 218
-        C 155 228, 202 211, 270 194
-
-        M 82 142
-        C 135 127, 184 115, 231 105
-      "
-          />
-
-          <path
-            id="letter-y"
-            d="
-        M 330 55
-        C 319 82, 321 111, 338 126
-        C 355 141, 379 138, 401 119
-        C 425 98, 445 68, 461 39
-        C 469 25, 476 20, 480 26
-        C 485 35, 474 62, 461 86
-        C 444 119, 425 153, 405 184
-        C 388 210, 372 235, 358 264
-      "
-          />
-
-          <path
-            id="letter-a"
-            d="
-        M 475 196
-        C 493 163, 517 125, 542 91
-        C 563 62, 583 37, 597 25
-        C 606 17, 611 22, 609 36
-        C 604 69, 593 111, 583 151
-        C 575 182, 570 211, 565 236
-
-        M 508 143
-        C 548 137, 590 131, 639 132
-      "
-          />
-
-          <path
-            id="letter-d"
-            d="
-        M 665 42
-        C 710 31, 763 29, 810 32
-        C 850 35, 883 46, 900 65
-        C 919 87, 912 113, 888 132
-        C 862 153, 827 166, 786 175
-        C 746 184, 706 189, 672 188
-
-        C 651 187, 642 180, 646 172
-        C 651 162, 669 156, 694 151
-
-        C 731 143, 776 137, 824 136
-        C 867 135, 909 139, 956 143
-      "
-          />
-        </g>
-      </svg>
-      <div className="w-[95%] absolute bottom-40 lg:bottom-20 left-1/2 transform -translate-x-1/2 flex justify-center items-center">
+      {/* Bottom bar */}
+      <div className="pb-6 md:pb-8">
         <div
-          id="line"
-          className="left-5 w-full h-[0.5px] bg-white origin-left scale-x-0"
-        ></div>
+          id="hero-line"
+          className="h-px w-full origin-left bg-white/60"
+          aria-hidden="true"
+        />
+        <div className="mt-5 grid grid-cols-2 items-center gap-y-4 font-mono text-[11px] uppercase tracking-[0.18em] md:grid-cols-3">
+          <p className="hero-fade invisible text-white/60">©2026 Portfolio</p>
+          <nav
+            aria-label="Primary"
+            className="col-span-2 row-start-1 md:col-span-1 md:row-auto"
+          >
+            <ul className="flex justify-center gap-4 font-hand text-xs font-bold sm:gap-6 sm:text-sm md:gap-8">
+              {navItems.map((item) => (
+                <li key={item.href} className="hero-fade invisible">
+                  <RollLink
+                    href={item.href}
+                    label={item.name}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      gsap.to(window, {
+                        scrollTo: item.href,
+                        duration: prefersReducedMotion() ? 0 : 2,
+                        ease: "power2.out",
+                      });
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="hero-fade invisible col-start-2 text-right text-white/60 md:col-start-3">
+            Scroll <span aria-hidden="true">↓</span>
+          </p>
+        </div>
       </div>
-      <div className="absolute bottom-20 lg:bottom-0 left-0 w-full ">
-        <ul className="flex justify-center items-center w-full py-4 gap-4">
-          {linkItems.map((item) => (
-            <LinkButton key={item.href} href={item.href} name={item.name} />
-          ))}
-        </ul>
-      </div>
-    </div>
+    </header>
   );
 };
+
 export default Landing;

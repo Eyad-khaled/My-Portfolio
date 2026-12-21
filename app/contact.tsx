@@ -72,7 +72,7 @@ function Contact() {
                 <LinkButtonContact href={item.link} name={item.title} key={item.title}/>
             ))}
            </ul>
-          <div className="full-name absolute bottom-4 lg:bottom-10 left-1/2 transform -translate-x-1/2 flex justify-between px-10 w-full items-center text-[12vw] font-bold">
+          <div className="full-name absolute bottom-4 lg:bottom-10 left-1/2 transform -translate-x-1/2 flex justify-around px-10 w-full items-center text-[10vw] font-bold">
            <h1 id='eyad-contact'  className="font-archivo-black">Eyad</h1>
            <h1 id='elgendy' className="font-cursive">Elgendy</h1>
             
