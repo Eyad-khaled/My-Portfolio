@@ -17,9 +17,9 @@ const projects = [
     type: "E-commerce Platform",
     year: "2026",
     description:
-      "A full-featured modern e-commerce experience built around smooth interactions, powerful filtering, authentication, and a polished shopping flow.",
-    stack: ["Next.js", "TypeScript", "Tailwind", "Redux", "Supabase", "Gsap"],
-    image: "/ShopCo.png",
+      "An editorial e-commerce store laid out like a fashion lookbook, opening with a cinematic intro. Shoppers filter and sort the catalogue, keep a bag, sign in, and can ask an AI assistant to find products for them.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Redux", "Supabase", "Gsap", "Gemini"],
+    image: "/shopco-2026.png",
     direction: "left",
     link: "https://shop-co-ten-sigma.vercel.app/",
   },
