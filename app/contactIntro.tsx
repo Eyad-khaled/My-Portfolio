@@ -14,6 +14,9 @@ function ContactCircle() {
         const paragraph = document.getElementById('paragraph')
         const circle = document.getElementById('circle')
         const paraLines = SplitText.create(paragraph,{type:'lines', mask:'lines'})
+        // #page is black for the intro; start this section on beige so the
+        // ball grows on beige and the fade to black below has somewhere to go
+        gsap.set('#page', { backgroundColor: '#d5cfbe' })
        const tl = gsap.timeline({
         scrollTrigger:{
             trigger:container,
@@ -32,7 +35,7 @@ function ContactCircle() {
         duration:1,
         ease:'power3.out',
     
-       },"<1.3>").to('#page' , {background:"black"},"<").from(paraLines.lines,{
+       },"<1.3>").to('#page' , {backgroundColor:"#000000"},"<").from(paraLines.lines,{
         yPercent:100,
         autoAlpha:0.5,
         stagger:{

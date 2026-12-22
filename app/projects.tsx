@@ -50,14 +50,14 @@ const projects = [
   {
     number: "04",
     name: "Forge Gym",
-    type: "Gym Landing Page",
+    type: "Gym & Wellness Website",
     year: "2026",
     description:
-      "A landing page for a local gym that gives visitors the gym's plans, classes, and contact details on one page and makes it easy to sign up.",
-    stack: ["HTML", "CSS", "JavaScript", "Gsap"],
-    image: "/forge.png",
+      "A multi-page site for a family gym: training programs, a class timetable, coach profiles, and membership plans with a sign-up form. Pages slide into each other with custom transitions.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Gsap", "Lenis"],
+    image: "/forge-2026.jpg",
     direction: "right",
-    link: "https://forgegym-ten.vercel.app/",
+    link: "https://forge-gym-orpin.vercel.app/",
   },
   {
     number: "05",
@@ -74,14 +74,26 @@ const projects = [
   {
     number: "06",
     name: "Ooze",
-    type: "Restaurant Landing Page",
+    type: "Restaurant Website",
     year: "2026",
     description:
-      "A scroll-driven landing page for a smash-burger spot, where the burger comes apart layer by layer as you scroll, followed by a sideways-scrolling menu.",
-    stack: ["HTML", "CSS", "JavaScript", "Gsap", "Lenis"],
-    image: "/ooze.png",
+      "A full site for a Cairo smash-burger spot. The burger still comes apart as you scroll, and now there's a filterable menu, a burger builder for extras and sizes, a bag, and opening hours that show which shops are open right now.",
+    stack: ["Next.js", "TypeScript", "Gsap", "Lenis"],
+    image: "/ooze-2026.jpg",
     direction: "right",
     link: "https://ooze-burgers.vercel.app/",
+  },
+  {
+    number: "07",
+    name: "Aurel",
+    type: "Real Estate Advisory",
+    year: "2026",
+    description:
+      "A website for a private real estate advisory in Cairo, Dubai and London. Clients browse villas and penthouses by city, open full property galleries, and read market insights, all with an editorial look and slow, cinematic motion.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Gsap", "Lenis"],
+    image: "/aurel.jpg",
+    direction: "left",
+    link: "https://aurel-delta-rose.vercel.app/",
   },
 ];
 const Products = () => {
