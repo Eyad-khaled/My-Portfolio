@@ -159,7 +159,7 @@ const Landing = ({ setIsDone }: { setIsDone: (done: boolean) => void }) => {
 
       // Reduced motion: everything is simply there.
       mm.add(MOTION.reduce, () => {
-        gsap.set(".hero-reveal, .hero-fade", { autoAlpha: 1 });
+        gsap.set(".hero-reveal, .hero-fade, .sig-path", { autoAlpha: 1 });
         setIsDone(true);
       });
 
@@ -235,19 +235,19 @@ const Landing = ({ setIsDone }: { setIsDone: (done: boolean) => void }) => {
             strokeWidth="8"
           >
             <path
-              className="sig-path"
+              className="sig-path invisible"
               d="M 55 72 C 145 42, 205 28, 285 18 M 120 55 C 108 82, 94 119, 88 151 C 82 184, 91 210, 120 218 C 155 228, 202 211, 270 194 M 82 142 C 135 127, 184 115, 231 105"
             />
             <path
-              className="sig-path"
+              className="sig-path invisible"
               d="M 330 55 C 319 82, 321 111, 338 126 C 355 141, 379 138, 401 119 C 425 98, 445 68, 461 39 C 469 25, 476 20, 480 26 C 485 35, 474 62, 461 86 C 444 119, 425 153, 405 184 C 388 210, 372 235, 358 264"
             />
             <path
-              className="sig-path"
+              className="sig-path invisible"
               d="M 475 196 C 493 163, 517 125, 542 91 C 563 62, 583 37, 597 25 C 606 17, 611 22, 609 36 C 604 69, 593 111, 583 151 C 575 182, 570 211, 565 236 M 508 143 C 548 137, 590 131, 639 132"
             />
             <path
-              className="sig-path"
+              className="sig-path invisible"
               d="M 665 42 C 710 31, 763 29, 810 32 C 850 35, 883 46, 900 65 C 919 87, 912 113, 888 132 C 862 153, 827 166, 786 175 C 746 184, 706 189, 672 188 C 651 187, 642 180, 646 172 C 651 162, 669 156, 694 151 C 731 143, 776 137, 824 136 C 867 135, 909 139, 956 143"
             />
           </g>
