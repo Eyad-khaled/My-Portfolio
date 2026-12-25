@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import RollLink from "./components/RollLink";
+import { RETURN_TO_WORK } from "./lib/pageTransition";
 import { MOTION, prefersReducedMotion } from "./lib/motion";
 
 gsap.registerPlugin(SplitText, DrawSVGPlugin, ScrollTrigger, ScrollToPlugin);
@@ -150,6 +151,10 @@ const Landing = ({ setIsDone }: { setIsDone: (done: boolean) => void }) => {
 
           ScrollTrigger.refresh();
         };
+
+        // Back from a project page: no intro, go straight to the finished hero
+        // (the Projects section then scrolls itself into view).
+        if (sessionStorage.getItem(RETURN_TO_WORK)) intro.progress(1);
 
         return () => {
           removeSkip();
