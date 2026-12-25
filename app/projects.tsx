@@ -26,14 +26,18 @@ const HoverIndex = () => {
   useGSAP(
     () => {
       gsap.set(preview.current, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
-      // explicit end values: this section mounts while the intro is refreshing ScrollTrigger
-      gsap.fromTo(".hi-row", { yPercent: 100, y: 0, autoAlpha: 0 }, {
-        yPercent: 0,
-        autoAlpha: 1,
-        stagger: 0.06,
-        duration: 0.9,
-        ease: "power4.out",
-        scrollTrigger: { trigger: wrap.current, start: "top 80%" },
+      // Each row rises in as soon as it enters the screen, instead of waiting for the whole
+      // list. The (untransformed) <li> is the trigger so the hidden row's offset doesn't delay it.
+      // Explicit end values: this section mounts while the intro is refreshing ScrollTrigger.
+      gsap.set(".hi-row", { yPercent: 100, y: 0, autoAlpha: 0 });
+      ScrollTrigger.batch(".hi-item", {
+        start: "top bottom-=40",
+        once: true,
+        onEnter: (items) =>
+          gsap.to(
+            items.map((item) => item.querySelector(".hi-row")),
+            { yPercent: 0, autoAlpha: 1, stagger: 0.05, duration: 0.7, ease: "power4.out" },
+          ),
       });
     },
     { scope: wrap },
@@ -74,7 +78,7 @@ const HoverIndex = () => {
         {projects.map((project, index) => (
           <li
             key={project.slug}
-            className={`overflow-hidden border-b border-black/20 transition-opacity duration-500 ${
+            className={`hi-item overflow-hidden border-b border-black/20 transition-opacity duration-500 ${
               active !== null && active !== index ? "opacity-30" : "opacity-100"
             }`}
           >
